@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.sistemagestion.backend.dto.cash.CashDayDto;
 import org.sistemagestion.backend.dto.cash.CashPaymentDto;
 import org.sistemagestion.backend.exception.BusinessRuleException;
+import org.sistemagestion.backend.exception.InvalidRequestException;
 import org.sistemagestion.backend.model.CurrentAccount;
 import org.sistemagestion.backend.model.Payment;
 import org.sistemagestion.backend.model.enums.PaymentType;
@@ -100,6 +101,38 @@ class CashServiceTest {
 
             assertThat(rejectionDay.cash()).isEqualByComparingTo("-500.00");
             assertThat(rejectionDay.closingBalance()).isEqualByComparingTo("1000.00");
+        }
+
+        @Test
+        @DisplayName("Rechaza un rango de mas de 366 dias sin consultar la base")
+        void getCashDaysRejectsRangeLongerThanTheMaximum() {
+
+            // Arrange: 367 dias contando el primero y el ultimo
+            LocalDate from = LocalDate.of(2025, 1, 1);
+            LocalDate to = from.plusDays(366);
+
+            // Act
+            Throwable thrown = catchThrowable(() -> service.getCashDays(from, to));
+
+            // Assert
+            assertThat(thrown).isInstanceOf(InvalidRequestException.class);
+            verifyNoInteractions(cashRepository);
+        }
+
+        @Test
+        @DisplayName("Rechaza un 'desde' posterior al 'hasta' como solicitud invalida")
+        void getCashDaysRejectsFromAfterTo() {
+
+            // Arrange
+            LocalDate from = LocalDate.of(2026, 10, 25);
+            LocalDate to = from.minusDays(1);
+
+            // Act
+            Throwable thrown = catchThrowable(() -> service.getCashDays(from, to));
+
+            // Assert
+            assertThat(thrown).isInstanceOf(InvalidRequestException.class);
+            verifyNoInteractions(cashRepository);
         }
 
     }

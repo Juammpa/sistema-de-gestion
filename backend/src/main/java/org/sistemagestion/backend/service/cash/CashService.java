@@ -1,6 +1,7 @@
 package org.sistemagestion.backend.service.cash;
 
 import lombok.RequiredArgsConstructor;
+import org.sistemagestion.backend.common.DateRange;
 import org.sistemagestion.backend.common.Decimals;
 import org.sistemagestion.backend.dto.cash.CashDayDto;
 import org.sistemagestion.backend.dto.cash.CashPaymentDto;
@@ -24,8 +25,6 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class CashService implements ICashService{
 
-    private static final int DEFAULT_DAYS = 7;
-
     private final CashRepository cashRepository;
     private final SupplierRepository supplierRepository;
 
@@ -33,14 +32,10 @@ public class CashService implements ICashService{
     @Transactional(readOnly = true)
     public List<CashDayDto> getCashDays(LocalDate from, LocalDate to) {
 
-        // Filtros de fechas (desde / hasta)
-        LocalDate end = to != null ? to: LocalDate.now();
-        LocalDate start = from != null ? from: end.minusDays(DEFAULT_DAYS -1);
-
-        // 'Desde' no puede ser mayor que 'Hasta'
-        if (start.isAfter(end)) {
-            throw new BusinessRuleException("La fecha «desde» no puede ser posterior a la fecha «hasta»");
-        }
+        // Filtros de fechas (desde / hasta), con valores por defecto y un maximo de dias
+        DateRange range = DateRange.resolve(from, to);
+        LocalDate start = range.from();
+        LocalDate end = range.to();
 
         // (Fecha, Lista de pagos de clientes)
         Map<LocalDate, List<CashPaymentDto>> paymentsByDate =

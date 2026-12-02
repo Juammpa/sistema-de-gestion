@@ -1,6 +1,7 @@
 package org.sistemagestion.backend.service.stock;
 
 import lombok.RequiredArgsConstructor;
+import org.sistemagestion.backend.common.DateRange;
 import org.sistemagestion.backend.common.Decimals;
 import org.sistemagestion.backend.dto.stock.*;
 import org.sistemagestion.backend.exception.BusinessRuleException;
@@ -21,8 +22,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class StockService implements IStockService {
 
-    private static final int DEFAULT_DAYS = 7;
-
     private final StockRepository stockRepository;
     private final PurchasePieceWeightRepository pieceWeightRepository;
     private final PurchaseRepository purchaseRepository;
@@ -34,16 +33,10 @@ public class StockService implements IStockService {
     @Transactional(readOnly = true)
     public StockResponseDto getStock(LocalDate from, LocalDate to) {
 
-        // Filtros de fechas (desde / hasta)
-        LocalDate end = to != null ? to : LocalDate.now();
-        LocalDate start = from != null ? from : end.minusDays(DEFAULT_DAYS -1);
+        // Filtros de fechas (desde / hasta), con valores por defecto y un maximo de dias
+        DateRange range = DateRange.resolve(from, to);
 
-        if (start.isAfter(end)) {
-            throw new BusinessRuleException(
-                    "La fecha «desde» no puede ser posterior a la fecha «hasta»");
-        }
-
-        List<StockPurchaseDto> purchases = stockRepository.findPurchases(start, end);
+        List<StockPurchaseDto> purchases = stockRepository.findPurchases(range.from(), range.to());
 
         return new StockResponseDto(summarize(purchases), splitIntoItems(purchases));
     }

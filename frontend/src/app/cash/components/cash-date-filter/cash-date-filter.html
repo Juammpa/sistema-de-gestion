@@ -18,9 +18,11 @@
         <date-field
           inputId="cash-from"
           size="compact"
-          [rangeFrom]="from()"
-          [rangeTo]="to()"
-          [(value)]="from"
+          [rangeFrom]="draftFrom()"
+          [rangeTo]="draftTo()"
+          [invalid]="!!rangeError()"
+          [value]="draftFrom()"
+          (valueChange)="changeFrom($event)"
         />
       </div>
       <div
@@ -32,9 +34,11 @@
         <date-field
           inputId="cash-to"
           size="compact"
-          [rangeFrom]="from()"
-          [rangeTo]="to()"
-          [(value)]="to"
+          [rangeFrom]="draftFrom()"
+          [rangeTo]="draftTo()"
+          [invalid]="!!rangeError()"
+          [value]="draftTo()"
+          (valueChange)="changeTo($event)"
         />
       </div>
     </div>
@@ -57,4 +61,12 @@
       </button>
     </div>
   </div>
+
+  <!-- Rango invalido: no se aplica y se siguen viendo los datos del ultimo rango valido -->
+  @if (rangeError(); as error) {
+    <p role="alert" class="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-400">
+      <i aria-hidden="true" class="fa-solid fa-triangle-exclamation shrink-0 text-xs"></i>
+      {{ error }}
+    </p>
+  }
 </div>
