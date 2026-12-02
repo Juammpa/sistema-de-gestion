@@ -47,6 +47,15 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Regla de negocio incumplida", "business-rule", ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidRequestException.class) // 400
+    public ProblemDetail handleInvalidRequest(InvalidRequestException ex, WebRequest request) {
+
+        log.warn("Solicitud inválida - {} - {}", request.getDescription(false), ex.getMessage());
+
+        // Mismo formato que los demás 400; el mensaje lo escribimos para el usuario
+        return problem(HttpStatus.BAD_REQUEST, "Solicitud inválida", "bad-request", ex.getMessage());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class) // 409
     public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex, WebRequest request) {
 

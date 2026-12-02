@@ -12,6 +12,7 @@ import org.sistemagestion.backend.dto.stock.StockItemDto;
 import org.sistemagestion.backend.dto.stock.StockPurchaseDto;
 import org.sistemagestion.backend.dto.stock.StockResponseDto;
 import org.sistemagestion.backend.exception.BusinessRuleException;
+import org.sistemagestion.backend.exception.InvalidRequestException;
 import org.sistemagestion.backend.exception.ResourceNotFoundException;
 import org.sistemagestion.backend.model.*;
 import org.sistemagestion.backend.model.enums.Specie;
@@ -494,6 +495,38 @@ class StockServiceTest {
                     .containsExactly(tuple(100L, "Asado"), tuple(101L, "Asado"));
             assertThat(response.items().get(1).cuts()).isEmpty();
 
+        }
+
+        @Test
+        @DisplayName("Rechaza un rango de mas de 366 dias sin consultar la base")
+        void getStockRejectsRangeLongerThanTheMaximum() {
+
+            // Arrange: 367 dias contando el primero y el ultimo
+            LocalDate from = LocalDate.of(2025, 1, 1);
+            LocalDate to = from.plusDays(366);
+
+            // Act
+            Throwable thrown = catchThrowable(() -> service.getStock(from, to));
+
+            // Assert
+            assertThat(thrown).isInstanceOf(InvalidRequestException.class);
+            verifyNoInteractions(stockRepository);
+        }
+
+        @Test
+        @DisplayName("Rechaza un 'desde' posterior al 'hasta' como solicitud invalida")
+        void getStockRejectsFromAfterTo() {
+
+            // Arrange
+            LocalDate from = LocalDate.of(2026, 10, 26);
+            LocalDate to = from.minusDays(1);
+
+            // Act
+            Throwable thrown = catchThrowable(() -> service.getStock(from, to));
+
+            // Assert
+            assertThat(thrown).isInstanceOf(InvalidRequestException.class);
+            verifyNoInteractions(stockRepository);
         }
 
     }
