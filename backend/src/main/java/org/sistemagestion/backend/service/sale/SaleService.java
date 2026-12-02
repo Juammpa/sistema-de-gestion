@@ -130,22 +130,6 @@ public class SaleService implements ISaleService{
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<SaleResponseDto> getAllSales() {
-        return saleRepository.findAll().stream()
-                .map(mapper::toDto)
-                .toList();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<SaleResponseDto> getAllSalesByClient(Long clientId) {
-        return saleRepository.findByClientId(clientId).stream()
-                .map(mapper::toDto)
-                .toList();
-    }
-
-    @Override
     @Transactional
     public void deleteSaleById(Long id) {
 

@@ -11,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("api/sales")
 @RequiredArgsConstructor
@@ -36,18 +34,6 @@ public class SaleController {
     public ResponseEntity<SaleResponseDto> updateSale(@PathVariable Long id, @Validated(OnUpdate.class) @RequestBody SaleRequestDto request) {
 
         return ResponseEntity.ok(saleService.updateSale(id, request));
-    }
-
-    @GetMapping("/all")
-    public ResponseEntity<List<SaleResponseDto>> getAllSales() {
-
-        return ResponseEntity.ok(saleService.getAllSales());
-    }
-
-    @GetMapping
-    public ResponseEntity<List<SaleResponseDto>> getAllSalesByClient(@RequestParam Long clientId) {
-
-        return ResponseEntity.ok(saleService.getAllSalesByClient(clientId));
     }
 
     @DeleteMapping("/{id}")

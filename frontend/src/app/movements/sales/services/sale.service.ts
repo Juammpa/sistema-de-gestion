@@ -26,16 +26,6 @@ export class SaleService {
     return this.http.put<Sale>(`${environment.apiUrl}/sales/${id}`, sale);
   }
 
-  // Obtener todas las ventas
-  getAllSales() {
-    return this.http.get<Sale[]>(`${environment.apiUrl}/all`);
-  }
-
-  // Obtener todas las ventas de un cliente
-  getAllSalesByClient(clientId: number) {
-    return this.http.get<Sale[]>(`${environment.apiUrl}`, { params: { clientId } });
-  }
-
   // Eliminar venta por Id
   deleteSaleById(id: number) {
     return this.http.delete(`${environment.apiUrl}/sales/${id}`);
