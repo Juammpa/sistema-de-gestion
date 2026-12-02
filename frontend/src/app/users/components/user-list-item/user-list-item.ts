@@ -40,7 +40,7 @@ export class UserListItem {
         return 'border-yellow-500/30 bg-yellow-500/10 text-yellow-300';
 
       case 'USER':
-        return 'border-sky-600/50 bg-sky-700/30 text-sky-300';
+        return 'border-sky-500/30 bg-sky-500/10 text-sky-300';
 
       default:
         return 'border-rose-500/30 bg-rose-500/10 text-rose-300';

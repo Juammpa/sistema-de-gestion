@@ -129,6 +129,26 @@ html[data-theme='light'] {
   --color-cyan-800: oklch(86.5% 0.127 207.078);
   --color-cyan-900: oklch(86.5% 0.127 207.078);
   --color-cyan-950: oklch(91.7% 0.08 205.041);
+
+  /* sky */
+  --color-sky-50: oklch(29.3% 0.066 243.157);
+  --color-sky-100: oklch(39.1% 0.09 240.876);
+  --color-sky-200: oklch(44.3% 0.11 240.79);
+  --color-sky-300: oklch(50% 0.134 242.749);
+  --color-sky-400: oklch(58.8% 0.158 241.966);
+  --color-sky-800: oklch(82.8% 0.111 230.318);
+  --color-sky-900: oklch(82.8% 0.111 230.318);
+  --color-sky-950: oklch(90.1% 0.058 230.902);
+
+  /* yellow */
+  --color-yellow-50: oklch(28.6% 0.066 53.813);
+  --color-yellow-100: oklch(42.1% 0.095 57.708);
+  --color-yellow-200: oklch(47.6% 0.114 61.907);
+  --color-yellow-300: oklch(55.4% 0.135 66.442);
+  --color-yellow-400: oklch(68.1% 0.162 75.834);
+  --color-yellow-800: oklch(90.5% 0.182 98.111);
+  --color-yellow-900: oklch(90.5% 0.182 98.111);
+  --color-yellow-950: oklch(94.5% 0.129 101.54);
 }
 
 /* Estilo plano (como LinkedIn): sin sombras, los bordes separan las superficies.
