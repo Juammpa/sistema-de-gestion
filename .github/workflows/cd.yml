@@ -1,0 +1,84 @@
+name: CD - Build & Publish
+
+on:
+  # Cada vez que entra codigo a main (al mergear un PR)
+  push:
+    branches: [ "main" ]
+
+  workflow_dispatch:
+
+# Permisos por defecto para todos los jobs
+permissions:
+  contents: read
+
+# Variables para todo el workflow
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  # Ejecutando los tests del backend antes de publicar
+  backend-ci:
+    uses: ./.github/workflows/backend-ci.yml
+
+  # Ejecutando los tests del frontend antes de publicar
+  frontend-ci:
+    uses: ./.github/workflows/frontend-ci.yml
+
+  # Construyendo y publicando las imagenes Docker
+  build-and-push:
+    name: Build & Push (${{ matrix.service }})
+    # Espera a los dos CI: si uno falla, este job no corre
+    needs: [backend-ci, frontend-ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Solo este job puede publicar imagenes (reemplaza a los permisos de arriba)
+    permissions:
+      contents: read
+      packages: write
+
+    # Repite el job dos veces en paralelo: una por cada servicio
+    strategy:
+      matrix:
+        service: [backend, frontend]
+
+    steps:
+      # Clonando el repositorio
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Preparando Buildx, el constructor de imagenes de Docker
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Iniciando sesion en ghcr.io con el token temporal
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Armando los nombres y etiquetas de la imagen
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.service }}
+          # sha-1a2b3c4 identifica el commit; latest apunta a la ultima
+          tags: |
+            type=sha
+            type=raw,value=latest
+
+      # Construyendo la imagen con su Dockerfile y subiendola
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: ./${{ matrix.service }}
+          file: ./${{ matrix.service }}/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Reutiliza las capas ya construidas en ejecuciones anteriores
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
